@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import type Lenis from 'lenis';
 import { ArrowDown, ArrowDownRight, ArrowRight, ArrowUp, ArrowUpRight, Box, Check, ChevronDown, CircleHelp, Clock3, MapPin, Menu, PackageCheck, ShieldCheck, Sparkles, X, Zap } from 'lucide-react';
 import { SITE_NAME, courierBrands, features, steps } from '@/data/site';
 
@@ -69,8 +70,8 @@ export default function Home() {
 
   useEffect(() => {
     let ctx: { revert: () => void } | undefined;
-    let lenis: { raf: (time: number) => void; destroy: () => void } | undefined;
-    let frame = 0;
+    let lenis: Lenis | undefined;
+    let removeLenisTicker: (() => void) | undefined;
     let cancelled = false;
     let cursorCleanup: (() => void) | undefined;
     let onScroll: (() => void) | undefined;
@@ -83,11 +84,23 @@ export default function Home() {
       gsap.registerPlugin(ScrollTrigger);
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       ctx = gsap.context(() => {
-        if (!reduce && window.matchMedia('(pointer: fine)').matches) {
-          lenis = new Lenis({ duration: 1.15, smoothWheel: true, wheelMultiplier: 0.85 });
+        if (!reduce) {
+          lenis = new Lenis({
+            autoRaf: false,
+            smoothWheel: true,
+            lerp: 0.1,
+            syncTouch: true,
+            syncTouchLerp: 0.075,
+            touchMultiplier: 1,
+            wheelMultiplier: 1,
+            anchors: true,
+            respectReducedMotion: true,
+          });
           lenis.on('scroll', () => ScrollTrigger.update());
-          const tick = (time: number) => { lenis?.raf(time * 1000); frame = requestAnimationFrame(tick); };
-          frame = requestAnimationFrame(tick);
+          const updateLenis = (time: number) => lenis?.raf(time * 1000);
+          gsap.ticker.add(updateLenis);
+          gsap.ticker.lagSmoothing(0);
+          removeLenisTicker = () => gsap.ticker.remove(updateLenis);
         }
         gsap.from('.hero-copy > :not(h1)', { y: reduce ? 0 : 38, opacity: 0, duration: reduce ? 0.25 : 0.95, stagger: reduce ? 0 : 0.12, ease: 'power3.out', delay: 0.12 });
         gsap.from('.parcel-scene', { y: reduce ? 0 : 28, scale: reduce ? 1 : 0.96, opacity: 0, duration: reduce ? 0.25 : 1.15, ease: 'power3.out', delay: 0.35 });
@@ -214,7 +227,7 @@ export default function Home() {
       }, pageRef);
     };
     void init();
-    return () => { cancelled = true; cursorCleanup?.(); cancelAnimationFrame(frame); lenis?.destroy(); onScroll && window.removeEventListener('scroll', onScroll); ctx?.revert(); };
+    return () => { cancelled = true; cursorCleanup?.(); removeLenisTicker?.(); lenis?.destroy(); onScroll && window.removeEventListener('scroll', onScroll); ctx?.revert(); };
   }, []);
 
   useEffect(() => {

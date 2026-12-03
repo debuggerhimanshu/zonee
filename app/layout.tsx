@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { DM_Sans, Space_Grotesk } from 'next/font/google';
+import 'lenis/dist/lenis.css';
 import './globals.css';
 import { SITE_NAME } from '@/data/site';
 

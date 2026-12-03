@@ -1953,7 +1953,7 @@ Open `http://localhost:3000`. Create a production build with `npm run build` and
 
 ### Design tokens and motion
 
-The palette uses warm off-white `#F5F1E8`, ink `#0E0E10`, deep teal `#15594D`, vivid green `#86D400`, coral `#EE2349`, and sunflower `#F6B52A`, matching the supplied visual reference. Space Grotesk and DM Sans are the display and body font choices. GSAP with ScrollTrigger handles entrance reveals and subtle parallax, while Lenis adds desktop smooth scrolling. Reduced-motion preferences disable looping animation and smooth scrolling. The landing page includes a custom pointer follower on fine pointers and a stacked mobile navigation.
+The palette uses warm off-white `#F5F1E8`, ink `#0E0E10`, deep teal `#15594D`, vivid green `#86D400`, coral `#EE2349`, and sunflower `#F6B52A`, matching the supplied visual reference. Space Grotesk and DM Sans are the display and body font choices. GSAP with ScrollTrigger handles entrance reveals and subtle parallax, while Lenis smooths wheel and touch scrolling across the page and handles in-page anchor links. Its RAF runs on the GSAP ticker so ScrollTrigger stays synchronized; reduced-motion preferences disable smoothing. Reduced-motion preferences disable looping animation and smooth scrolling. The landing page includes a custom pointer follower on fine pointers and a stacked mobile navigation.
 
 ### Backend connection points for later
 
